@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /update.json
+
+Sitemap: https://jokehjh.github.io/huanhu/

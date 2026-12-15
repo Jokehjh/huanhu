@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /update.json
+Disallow: /v4/
+Disallow: /v3/
 
-Sitemap: https://jokehjh.github.io/huanhu/
+Sitemap: https://jokehjh.github.io/huanhu/sitemap.xml

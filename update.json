@@ -1,22 +1,22 @@
 {
-  "version": "0.3.85",
-  "versionCode": 688,
-  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.85-vc688.apk",
-  "size": 19429558,
-  "sha256": "816dc109aafc9e97022a2d63d809e396748b0a14828ca6115b6cfbcd52b3cd17",
-  "publishedAt": "2026-12-15T18:20:00+08:00",
+  "version": "0.3.86",
+  "versionCode": 689,
+  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.86-vc689.apk",
+  "size": 19429678,
+  "sha256": "2e75a30c7f714e60e084d2f1aa8a221bc771958b2fc49d31f801b1fa727c75cd",
+  "publishedAt": "2026-12-15T18:40:00+08:00",
   "notes": [
-    "播放队列顶上那两颗「历史」「下载」删掉了",
-    "「定位」换成一颗准星图标，点一下把正在唱的那首滚到眼前",
-    "循环按钮按一下换一格：循环模式、单曲循环、列表循环、随机播放，点着有回弹",
-    "在队列里点歌名只换歌，面板不再自己收起来"
+    "更新下载换回一条流，断了从断点接着下，不再切 8 段拼包",
+    "下载卡住会自己停手并给出「用浏览器下载」，不会再停在 100% 干等",
+    "进度按真实落盘的字节算，到 99% 会显示「正在校验安装包」",
+    "读超时放宽到 45 秒，夜里链路慢也不会被误判失败"
   ],
   "mirrors": [
-    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.85-vc688.apk",
-    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.85-vc688.apk",
-    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.85-vc688.apk",
-    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.85-vc688.apk",
-    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.85/Huanhu-0.3.85-vc688.apk"
+    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.86-vc689.apk",
+    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.86-vc689.apk",
+    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.86-vc689.apk",
+    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.86-vc689.apk",
+    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.86/Huanhu-0.3.86-vc689.apk"
   ],
-  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.85-vc688.apk"
+  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.86-vc689.apk"
 }

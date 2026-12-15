@@ -448,7 +448,7 @@ footer .sp{margin-left:auto}
       entries.forEach(entry => {
         if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .1 });
+    }, { rootMargin: '140px 0px 0px 0px', threshold: .01 });
     items.forEach((item, i) => {
       item.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms';
       io.observe(item);

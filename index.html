@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>幻湖 · 安卓全屏歌词播放器</title>
+<meta name="description" content="幻湖是 Android 上的全屏歌词播放器：歌词按单字计时亮起，纸片、贴纸、霓虹街三套样式，模组可装可卸，网易云、酷狗、QQ 音乐、Navidrome 与本地曲库共用一个搜索框。AGPL-3.0 开源。" />
+<meta name="theme-color" content="#06131f" />
+<meta name="color-scheme" content="dark" />
+<meta property="og:title" content="幻湖 · 安卓全屏歌词播放器" />
+<meta property="og:description" content="歌词逐字亮起，三套样式，多来源统一搜索。AGPL-3.0 开源。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071c2a'/%3E%3Cpath d='M13 41c6-2 9-9 14-11 5-2 9 3 13 2 3-1 5-4 9-4' stroke='%235fe3ff' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='6.4' fill='%232ee6c0'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --ink:#eaf7ff; --ink-2:#a9c2d6; --ink-3:#7d95a9;
+  --cyan:#5fe3ff; --teal:#2ee6c0; --violet:#8f8cff;
+  --line:rgba(255,255,255,.1);
+  --glass:rgba(255,255,255,.055);
+  --glass-2:rgba(255,255,255,.085);
+  --radius:22px;
+  --shadow:0 28px 70px -30px rgba(2,12,20,.9);
+  --font:"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);line-height:1.6;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120% 90% at 12% -10%, #0d3448 0%, transparent 55%),
+    radial-gradient(110% 80% at 92% 4%, #10323a 0%, transparent 52%),
+    radial-gradient(90% 70% at 50% 108%, #09313a 0%, transparent 60%),
+    linear-gradient(180deg,#04101a 0%,#05161f 40%,#041019 100%);
+  background-attachment:fixed;
+}
+.aurora{position:fixed;inset:-20vh -10vw;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.55}
+.aurora i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:6%;top:4%;background:radial-gradient(circle,#1ec8ff 0%,transparent 68%)}
+.aurora i:nth-child(2){width:38vw;height:38vw;right:2%;top:18%;background:radial-gradient(circle,#22e6bd 0%,transparent 68%);animation-delay:-8s}
+.aurora i:nth-child(3){width:34vw;height:34vw;left:32%;bottom:2%;background:radial-gradient(circle,#7d7bff 0%,transparent 70%);animation-delay:-15s;opacity:.7}
+.aurora i:nth-child(4){width:22vw;height:22vw;right:24%;bottom:16%;background:radial-gradient(circle,#00a2c8 0%,transparent 70%);animation-delay:-20s}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(4vw,-3vh,0) scale(1.08)}66%{transform:translate3d(-3vw,3vh,0) scale(.95)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.32;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>")}
+.shell{position:relative;z-index:2}
+
+.nav{position:sticky;top:0;z-index:40;padding:14px clamp(16px,4vw,40px);transition:padding .35s ease}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;border-radius:999px;padding:10px 12px 10px 14px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .35s ease,box-shadow .35s ease}
+.nav.pinned .nav-in{background:linear-gradient(180deg,rgba(6,20,30,.84),rgba(6,20,30,.62));box-shadow:0 22px 50px -30px #000, inset 0 1px 0 rgba(255,255,255,.1)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:.16em;font-size:14px}
+.brand svg{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 1px rgba(120,230,255,.32),0 8px 22px -10px #24d3ff}
+.nav-links{display:flex;gap:2px;margin-left:auto}
+.nav-links a{color:var(--ink-2);text-decoration:none;font-size:13.5px;padding:8px 12px;border-radius:999px;transition:.25s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 20px;font-size:14px;
+  font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;
+  transition:transform .18s ease,box-shadow .25s ease,background .25s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{color:#03222c;background:linear-gradient(135deg,var(--teal),var(--cyan) 55%,#9df1ff);
+  box-shadow:0 16px 40px -18px rgba(46,230,192,.85),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn-primary:hover{box-shadow:0 22px 50px -18px rgba(95,227,255,.95),inset 0 1px 0 rgba(255,255,255,.72)}
+.btn-ghost{color:var(--ink);background:var(--glass);border-color:var(--line);backdrop-filter:blur(12px)}
+.btn-ghost:hover{background:var(--glass-2)}
+.btn-sm{padding:8px 15px;font-size:13px}
+.nav .cta{margin-left:auto}
+
+section{max-width:1180px;margin:0 auto;padding:clamp(34px,4.4vw,62px) clamp(16px,4vw,40px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+h2{font-size:clamp(23px,3.3vw,36px);line-height:1.28;margin:12px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--ink-2);max-width:64ch;font-size:clamp(14px,1.5vw,16px);margin:0}
+
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(20px,3.4vw,44px);padding-bottom:clamp(12px,2vw,22px)}
+.hero h1{font-size:clamp(38px,6.4vw,70px);line-height:1.05;margin:18px 0 0;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,#c8f6ff,var(--cyan) 42%,var(--teal) 78%,#b9ffef);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{margin:18px 0 0;color:var(--ink-2);font-size:clamp(14px,1.55vw,16.5px);max-width:46ch}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;font-size:12.5px;color:var(--ink-2);
+  border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)}
+.pill b{color:var(--ink);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.88)}50%{opacity:1;transform:scale(1.15)}}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-cta .btn{padding:13px 24px;font-size:14.5px}
+.meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--ink-3);font-size:12.5px}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}
+
+.stage{position:relative;display:flex;justify-content:center;perspective:1400px}
+.phone{position:relative;width:min(300px,70vw);aspect-ratio:9/19.2;border-radius:44px;padding:9px;
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 30%,rgba(255,255,255,.16));
+  box-shadow:var(--shadow),0 0 90px -30px rgba(95,227,255,.5),inset 0 1px 0 rgba(255,255,255,.4);
+  transform:rotateX(4deg) rotateY(-9deg) rotateZ(1deg);animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:rotateX(4deg) rotateY(-9deg) rotateZ(1deg) translateY(0)}
+  50%{transform:rotateX(2deg) rotateY(-6deg) rotateZ(.4deg) translateY(-14px)}}
+.screen{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#04121c;display:flex;flex-direction:column}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(80% 60% at 50% 8%,rgba(95,227,255,.2),transparent 60%),radial-gradient(70% 50% at 20% 100%,rgba(46,230,192,.16),transparent 65%)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:78px;height:20px;border-radius:999px;background:#020a11;z-index:3}
+.statusbar{display:flex;justify-content:space-between;padding:14px 20px 0;font-size:10.5px;color:rgba(234,247,255,.6);z-index:2}
+.player{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 22px}
+.track{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.track .art{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#0b5f7a,#0a2a3c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.track .who{font-size:9px;color:var(--ink-3);letter-spacing:.08em}
+.track .name{font-size:12.5px;color:var(--ink);font-weight:600}
+.lyric{font-size:15px;line-height:1.62;color:rgba(234,247,255,.32);transition:color .3s,transform .3s}
+.lyric.on{color:var(--ink);transform:translateX(2px)}
+.lyric small{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.lyric.on small{color:rgba(95,227,255,.72)}
+.progress{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,.12);margin:16px 0 10px;overflow:hidden}
+.progress i{display:block;height:100%;width:34%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));
+  box-shadow:0 0 14px rgba(95,227,255,.65);animation:sing 6.4s linear infinite}
+@keyframes sing{0%{width:8%}100%{width:96%}}
+.transport{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:22px;padding:4px 0 28px;color:rgba(234,247,255,.7)}
+.transport .play{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--cyan));box-shadow:0 10px 26px -10px rgba(95,227,255,.9)}
+.transport svg{width:14px;height:14px;fill:currentColor;opacity:.78}
+
+body[data-style="sticker"] .player .lyric{font-weight:800}
+body[data-style="sticker"] .screen{background:#081a22}
+body[data-style="neon"] .screen{background:#05030f}
+body[data-style="neon"] .player .lyric{color:rgba(180,220,255,.26);text-shadow:0 0 18px rgba(122,120,255,.5)}
+body[data-style="neon"] .player .lyric.on{color:#c9e8ff;text-shadow:0 0 26px rgba(95,227,255,.85),0 0 60px rgba(143,140,255,.6)}
+body[data-style="neon"] .screen::after{background:radial-gradient(70% 50% at 20% 10%,rgba(143,140,255,.28),transparent 60%),radial-gradient(70% 60% at 90% 90%,rgba(255,86,170,.18),transparent 65%)}
+.style-switch{display:flex;justify-content:center;gap:6px;padding:0 16px;position:relative;z-index:3;margin-top:-6px;flex-wrap:wrap}
+.style-switch button{font-family:inherit;font-size:12.5px;color:var(--ink-2);background:var(--glass);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;cursor:pointer;transition:.25s;backdrop-filter:blur(10px)}
+.style-switch button[aria-pressed="true"]{color:#03222c;background:linear-gradient(135deg,var(--teal),var(--cyan));border-color:transparent;font-weight:600}
+
+.grid{display:grid;gap:16px;margin-top:32px}
+.cards-3{grid-template-columns:repeat(3,1fr)}
+.card{position:relative;padding:22px;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:transform .3s ease,border-color .3s ease,background .3s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(95,227,255,.3);background:linear-gradient(180deg,rgba(95,227,255,.09),rgba(255,255,255,.03))}
+.card h3{margin:14px 0 8px;font-size:16px}
+.card p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.68}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(150deg,rgba(95,227,255,.22),rgba(46,230,192,.1));border:1px solid rgba(95,227,255,.25);color:#bff3ff}
+.ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.log{margin-top:28px;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(16px)}
+.log-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.log-head b{font-size:20px}
+.log-head time{color:var(--ink-3);font-size:12.5px}
+.chip{margin-left:auto;font-size:11.5px;letter-spacing:.08em;color:#9df1e0;border:1px solid rgba(46,230,192,.35);
+  background:rgba(46,230,192,.12);padding:4px 10px;border-radius:999px}
+.log ul{list-style:none;margin:0;padding:16px 22px 20px;display:grid;gap:10px}
+.log li{position:relative;padding-left:18px;color:var(--ink-2);font-size:13.5px;line-height:1.72}
+.log li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--cyan));box-shadow:0 0 10px rgba(95,227,255,.8)}
+.older{margin-top:14px;display:grid;gap:2px}
+.older div{display:flex;gap:12px;font-size:12.5px;color:var(--ink-3);padding:6px 2px}
+.older span:first-child{color:var(--ink-2);min-width:72px;flex:none}
+
+.download{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;margin-top:28px}
+.panel{padding:24px;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));backdrop-filter:blur(16px)}
+.panel h3{margin:0 0 6px;font-size:15px}
+.panel p{margin:0;color:var(--ink-2);font-size:13px}
+.big-dl{display:flex;flex-direction:column;gap:14px}
+.big-dl .btn{font-size:15px;padding:14px 22px;align-self:flex-start;min-width:min(100%,300px)}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}
+.facts div{font-size:12.5px;color:var(--ink-3)}
+.facts b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-top:2px;word-break:break-all;line-height:1.5}
+.mirrors{display:grid;gap:8px;margin-top:14px}
+.mirror{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.04);font-size:12.5px;color:var(--ink-2);text-decoration:none;transition:.25s}
+.mirror:hover{background:rgba(95,227,255,.1);border-color:rgba(95,227,255,.3);color:var(--ink)}
+.copy{margin-left:auto;border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-size:11.5px;font-family:inherit;padding:2px 4px;border-radius:6px}
+.copy:hover{color:var(--cyan)}
+.note{margin-top:14px;font-size:12px;color:var(--ink-3);line-height:1.7}
+.note a{color:var(--ink-2)}
+
+details.faq{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-top:10px;overflow:hidden}
+details.faq summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:14px;display:flex;align-items:center;gap:10px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";margin-left:auto;color:var(--ink-3);font-size:17px;transition:transform .25s}
+details.faq[open] summary::after{transform:rotate(45deg);color:var(--cyan)}
+details.faq p{margin:0;padding:0 18px 16px;color:var(--ink-2);font-size:13px;line-height:1.75}
+
+footer{max-width:1180px;margin:0 auto;padding:34px clamp(16px,4vw,40px) 56px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:var(--ink-3);font-size:12.5px}
+footer a{color:var(--ink-2);text-decoration:none}
+footer a:hover{color:var(--cyan)}
+footer .sp{margin-left:auto}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .aurora i,.phone,.progress i,.dot{animation:none}
+}
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:30px}
+  .phone{width:min(250px,58vw)}
+  .cards-3{grid-template-columns:1fr 1fr}
+  .download{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media (max-width:620px){
+  .cards-3{grid-template-columns:1fr}
+  .nav{padding:10px 12px}
+  .nav .cta{padding:8px 13px;font-size:12.5px}
+  .brand span.long{display:none}
+  section{padding:36px 16px}
+  .hero h1{font-size:36px}
+}
+</style>
+</head>
+<body data-style="paste">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="shell">
+  <header class="nav" id="nav">
+    <div class="nav-in">
+      <a class="brand" href="#top" aria-label="幻湖">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0b3a4e"/><stop offset="1" stop-color="#061a26"/></linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#lg)"/>
+          <path d="M13 41c6-2 9-9 14-11 5-2 9 3 13 2 3-1 5-4 9-4" stroke="#5fe3ff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/>
+          <circle cx="24" cy="23" r="6.4" fill="#2ee6c0" opacity=".9"/>
+        </svg>
+        <span class="long">幻 湖</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#look">样式</a>
+        <a href="#changelog">更新</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-primary btn-sm cta" id="navDl" href="#download">下载 APK</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <span class="pill"><i class="dot"></i>最新 <b id="verPill">v0.3.79</b> · 构建 <b id="codePill">682</b></span>
+        <h1>歌词<em>逐字</em>亮起的<br />安卓播放器</h1>
+        <p class="sub">幻湖把整块屏幕交给歌词：按单字计时亮起，三套样式随手换，模组可装可卸。网易云、酷狗、QQ 音乐、Navidrome 与本地曲库，共用一个搜索框。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" id="heroDl" href="#download">下载 APK</a>
+          <a class="btn btn-ghost" href="#changelog">这一版改了什么</a>
+        </div>
+        <div class="meta">
+          <span id="sizeText">18.5 MB</span><i></i>
+          <span>arm64-v8a</span><i></i>
+          <span>Android 7.0 及以上</span><i></i>
+          <span>AGPL-3.0 开源</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch" aria-hidden="true"></div>
+            <div class="statusbar"><span>9:41</span><span>幻湖</span></div>
+            <div class="player">
+              <div class="track">
+                <div class="art" aria-hidden="true"></div>
+                <div>
+                  <div class="who">正在播放</div>
+                  <div class="name">湖心的风</div>
+                </div>
+              </div>
+              <div class="lyric">光落进水里，<br />又被风揉碎成一片</div>
+              <div class="lyric on">我把名字写在水面上<small>I wrote my name on the water</small></div>
+              <div class="lyric">等它自己慢慢散开</div>
+              <div class="progress" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="transport" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg>
+              <div class="play"></div>
+              <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10 7-10 7z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="style-switch" id="look" role="group" aria-label="歌词样式">
+      <button type="button" aria-pressed="true" data-style="paste">纸片</button>
+      <button type="button" aria-pressed="false" data-style="sticker">贴纸</button>
+      <button type="button" aria-pressed="false" data-style="neon">霓虹街</button>
+    </div>
+
+    <section id="features">
+      <span class="eyebrow reveal">Features</span>
+      <h2 class="reveal">一套壳子，装得下好几个音源</h2>
+      <p class="lead reveal">不绑账号、不藏来源：每个来源是一个可装卸的模组，歌单、专辑、推荐各自长在自己那一栏里。</p>
+      <div class="grid cards-3">
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 16l3 2-3 2z"/></svg></div>
+          <h3>逐字歌词</h3>
+          <p>按单字计时点亮，长句不断行；中英双行、罗马音都在同一个节奏里走。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M7.5 9h9M7.5 12.5h6"/></svg></div>
+          <h3>三套歌词样式</h3>
+          <p>纸片、贴纸、霓虹街，各有版式与动效，切换即时生效，不用重启。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 12l7-4M12 12v9M12 12L5 8"/></svg></div>
+          <h3>模组可装可卸</h3>
+          <p>音源、插件都是外挂模组，装卸不动主体数据；停用的来源只是不再出现。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></svg></div>
+          <h3>一个搜索框</h3>
+          <p>网易云、酷狗、QQ 音乐、Navidrome、本地曲库同时找，结果并排给你挑。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h11a3 3 0 013 3v7"/><path d="M7 4L4 7l3 3"/><path d="M20 17h-3"/></svg></div>
+          <h3>歌单聚合</h3>
+          <p>不同来源的歌放进同一张幻湖歌单，顺序、封面、红心都在本地，跟着你自己走。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 18h14"/></svg></div>
+          <h3>断了也能更新</h3>
+          <p>十几条线路同时问，任意一条通就能拿到新版；全断时回落到上次记住的版本。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <span class="eyebrow reveal">Changelog</span>
+      <h2 class="reveal">这一版</h2>
+      <div class="log reveal">
+        <div class="log-head">
+          <b id="logVer">0.3.79</b>
+          <time id="logDate">2026-12-15</time>
+          <span class="chip">最新</span>
+        </div>
+        <ul id="logNotes">
+          <li>幻湖页右上角去掉导入歌单，换成管理歌单：自己建的歌单可在里面改名或删除</li>
+          <li>新建歌单只负责新建，不再碰已有歌单；删除只删歌单，里面的歌不受影响</li>
+          <li>顶部那排页签仍在同一只胶囊里，竖屏横屏不再重叠</li>
+          <li>更新通道加固：十几条线路并发检查、国内公共 DNS 兜底、CDN 直达下载</li>
+        </ul>
+      </div>
+      <div class="older reveal">
+        <div><span>0.3.78</span><span>更新通道加固，线路并发与国内 DNS 兜底</span></div>
+        <div><span>0.3.75</span><span>首页与幻湖页页签合成一只胶囊，竖横屏重排</span></div>
+        <div><span>0.3.74</span><span>首页增加幻湖页签，设置里可单独开关</span></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <span class="eyebrow reveal">Download</span>
+      <h2 class="reveal">下载</h2>
+      <p class="lead reveal">直链安装包，不用注册。安装前先在系统里允许「安装未知应用」。</p>
+      <div class="download">
+        <div class="panel big-dl reveal">
+          <h3>幻湖 <span id="dlVer">0.3.79</span>（<span id="dlCode">682</span>）</h3>
+          <p>arm64-v8a · 覆盖安装，数据不丢</p>
+          <a class="btn btn-primary" id="mainDl" href="assets/Huanhu-0.3.79-vc682.apk" download>下载 APK · <span id="dlSize">18.5 MB</span></a>
+          <div class="facts">
+            <div>文件大小<b id="factSize">18.5 MB</b></div>
+            <div>构建号<b id="factCode">682</b></div>
+            <div style="grid-column:1/-1">SHA-256<b id="factSha">—</b></div>
+          </div>
+        </div>
+        <div class="panel reveal">
+          <h3>备用地址</h3>
+          <p>主地址不通时，换成下面任意一条。</p>
+          <div class="mirrors" id="mirrors">
+            <a class="mirror" data-k="ghproxy" href="https://gh-proxy.com/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代<button class="copy" type="button">复制</button></a>
+            <a class="mirror" data-k="ghfast" href="https://ghfast.top/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代（备用）<button class="copy" type="button">复制</button></a>
+            <a class="mirror" data-k="jsd" href="https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/assets/Huanhu-0.3.79-vc682.apk">国内 CDN<button class="copy" type="button">复制</button></a>
+            <a class="mirror" data-k="ci" href="https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代（三）<button class="copy" type="button">复制</button></a>
+            <a class="mirror" data-k="site" href="assets/Huanhu-0.3.79-vc682.apk">本页直链<button class="copy" type="button">复制</button></a>
+          </div>
+          <p class="note">应用里的更新检查读的就是本站的 <a href="update.json">update.json</a>；那十几条线路里也包含它。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <span class="eyebrow reveal">FAQ</span>
+      <h2 class="reveal">常见问题</h2>
+      <div class="reveal">
+        <details class="faq" open>
+          <summary>安装时提示「未知来源」怎么办</summary>
+          <p>设置 → 应用 → 幻湖 → 安装未知应用，打开开关再回来点安装。系统安装器不会跳过签名核对，包被改过会直接拒绝。</p>
+        </details>
+        <details class="faq">
+          <summary>覆盖安装会丢歌单和设置吗</summary>
+          <p>不会。歌单、设置、红心都在本机应用数据里，同一个签名覆盖安装会原样保留。</p>
+        </details>
+        <details class="faq">
+          <summary>应用里提示连不上更新服务器</summary>
+          <p>幻湖会同时问十几条线路（国内 CDN、GitHub 反代、本站与发布页），任意一条通就够了；如果全都连不上，它会先给出上次记住的版本，并提示直接来这个页面下载。</p>
+        </details>
+        <details class="faq">
+          <summary>支持哪些音源</summary>
+          <p>网易云、酷狗、QQ 音乐、Navidrome，以及本地文件夹。每个来源都是可装卸的模组，停用后它那一栏就不出现，别的照常可用。</p>
+        </details>
+        <details class="faq">
+          <summary>开源与许可</summary>
+          <p>基于 AGPL-3.0 开源。歌曲、歌词、封面等内容的权利归各权利人所有，本应用只提供播放与展示，不提供任何内容。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 幻湖</span>
+    <span>AGPL-3.0</span>
+    <a href="update.json">update.json</a>
+    <a href="#download">下载</a>
+    <a class="sp" href="#top">回到顶部</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // 版本信息一律以 update.json 为准：发版只改那一份，页面自己跟着变。
+  const FALLBACK = {
+    version: '0.3.79', versionCode: 682,
+    apk: 'Huanhu-0.3.79-vc682.apk', size: 19426153,
+    sha256: '5385edf70b22947f5728053d6b694e22982070c016c6157c5624ea89fcd0db01',
+    publishedAt: '2026-12-15T11:22:00+08:00',
+    notes: []
+  };
+  const setText = (id, value) => {
+    const node = document.getElementById(id);
+    if (node && value !== undefined && value !== null && value !== '') node.textContent = value;
+  };
+  const mb = bytes => (bytes > 0 ? (bytes / 1048576).toFixed(1) + ' MB' : '');
+
+  const paint = m => {
+    const size = mb(m.size);
+    setText('verPill', 'v' + m.version);
+    setText('codePill', m.versionCode);
+    setText('dlVer', m.version);
+    setText('dlCode', m.versionCode);
+    setText('logVer', m.version);
+    setText('factCode', m.versionCode);
+    setText('sizeText', size);
+    setText('dlSize', size);
+    setText('factSize', size);
+    setText('factSha', m.sha256);
+    if (m.publishedAt) setText('logDate', String(m.publishedAt).slice(0, 10));
+
+    const link = 'assets/' + m.apk;
+    ['navDl', 'heroDl', 'mainDl'].forEach(id => {
+      const node = document.getElementById(id);
+      if (node && m.apk) { node.href = link; node.setAttribute('download', m.apk); }
+    });
+
+    const trail = '/v' + m.version + '/' + m.apk;
+    const urls = {
+      ghproxy: 'https://gh-proxy.com/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
+      ghfast: 'https://ghfast.top/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
+      jsd: 'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/assets/' + m.apk,
+      ci: 'https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
+      site: 'assets/' + m.apk
+    };
+    document.querySelectorAll('#mirrors .mirror').forEach(node => {
+      const url = urls[node.dataset.k];
+      if (url) node.href = url;
+    });
+
+    if (Array.isArray(m.notes) && m.notes.length) {
+      const list = document.getElementById('logNotes');
+      if (list) list.replaceChildren(...m.notes.map(line => {
+        const li = document.createElement('li');
+        li.textContent = line;
+        return li;
+      }));
+    }
+  };
+
+  paint(FALLBACK);
+  fetch('update.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && d.version) paint(Object.assign({}, FALLBACK, d)); })
+    .catch(() => {});
+
+  document.querySelectorAll('.style-switch button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.body.dataset.style = btn.dataset.style;
+      document.querySelectorAll('.style-switch button').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+    });
+  });
+
+  document.querySelectorAll('#mirrors .copy').forEach(btn => {
+    btn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const anchor = btn.closest('.mirror');
+      const url = anchor ? new URL(anchor.getAttribute('href'), location.href).href : '';
+      const done = () => {
+        const before = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = before; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(done);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = url;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        area.remove();
+        done();
+      }
+    });
+  });
+
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('pinned', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .1 });
+    items.forEach((item, i) => {
+      item.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms';
+      io.observe(item);
+    });
+  } else {
+    items.forEach(item => item.classList.add('in'));
+  }
+})();
+</script>
+</body>
+</html>

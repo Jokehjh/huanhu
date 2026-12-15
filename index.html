@@ -380,7 +380,7 @@ footer .sp{margin-left:auto}
             <a class="mirror" data-k="ci" href="https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代（三）<button class="copy" type="button">复制</button></a>
             <a class="mirror" data-k="site" href="assets/Huanhu-0.3.79-vc682.apk">本页直链<button class="copy" type="button">复制</button></a>
           </div>
-          <p class="note">应用里的更新检查读的就是本站的 <a href="update.json">update.json</a>；那十几条线路里也包含它。</p>
+          <p class="note">应用里的更新检查读的就是本站的 <a href="update.json" data-site-link>update.json</a>；那十几条线路里也包含它。</p>
         </div>
       </div>
     </section>
@@ -416,7 +416,7 @@ footer .sp{margin-left:auto}
   <footer>
     <span>© 2026 幻湖</span>
     <span>AGPL-3.0</span>
-    <a href="update.json">update.json</a>
+    <a href="update.json" data-site-link>update.json</a>
     <a href="#download">下载</a>
     <a class="sp" href="#top">回到顶部</a>
   </footer>
@@ -438,6 +438,12 @@ footer .sp{margin-left:auto}
   };
   const mb = bytes => (bytes > 0 ? (bytes / 1048576).toFixed(1) + ' MB' : '');
 
+  // 这一份 HTML 会同时放在官方地址和国内快照上：快照里取不到同目录的资源，
+  // 所以按域名把安装包指向国内可用地址，页面本身不会出现死链接。
+  const ON_SITE = /(^|\.)github\.io$/.test(location.hostname);
+  const SITE_BASE = ON_SITE ? '' : 'https://jokehjh.github.io/huanhu/';
+  const APK_FALLBACK = ON_SITE ? '' : 'https://aka.doubaocdn.com/s/sAB3M0JQba';
+
   const paint = m => {
     const size = mb(m.size);
     setText('verPill', 'v' + m.version);
@@ -452,7 +458,7 @@ footer .sp{margin-left:auto}
     setText('factSha', m.sha256);
     if (m.publishedAt) setText('logDate', String(m.publishedAt).slice(0, 10));
 
-    const link = 'assets/' + m.apk;
+    const link = APK_FALLBACK || ('assets/' + m.apk);
     ['navDl', 'heroDl', 'mainDl'].forEach(id => {
       const node = document.getElementById(id);
       if (node && m.apk) { node.href = link; node.setAttribute('download', m.apk); }
@@ -462,9 +468,9 @@ footer .sp{margin-left:auto}
     const urls = {
       ghproxy: 'https://gh-proxy.com/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
       ghfast: 'https://ghfast.top/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
-      jsd: 'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/assets/' + m.apk,
+      jsd: 'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu/assets/' + m.apk,
       ci: 'https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
-      site: 'assets/' + m.apk
+      site: APK_FALLBACK || ('assets/' + m.apk)
     };
     document.querySelectorAll('#mirrors .mirror').forEach(node => {
       const url = urls[node.dataset.k];
@@ -481,8 +487,11 @@ footer .sp{margin-left:auto}
     }
   };
 
+  if (!ON_SITE) {
+    document.querySelectorAll('[data-site-link]').forEach(a => { a.href = SITE_BASE + 'update.json'; });
+  }
   paint(FALLBACK);
-  fetch('update.json?t=' + Date.now(), { cache: 'no-store' })
+  fetch(SITE_BASE + 'update.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(d => { if (d && d.version) paint(Object.assign({}, FALLBACK, d)); })
     .catch(() => {});

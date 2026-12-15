@@ -164,35 +164,29 @@ h2{font-size:clamp(23px,3.3vw,36px);line-height:1.28;margin:12px 0 10px;letter-s
 .older div{display:flex;gap:12px;font-size:12.5px;color:var(--ink-3);padding:6px 2px}
 .older span:first-child{color:var(--ink-2);min-width:72px;flex:none}
 
-.download{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-top:26px}
-.panel{padding:24px;border-radius:var(--radius);border:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));backdrop-filter:blur(16px)}
-.panel h3{margin:0 0 6px;font-size:15px}
-.panel p{margin:0;color:var(--ink-2);font-size:13px}
-.big-dl{display:flex;flex-direction:column;gap:18px}
-.app{display:flex;align-items:center;gap:14px}
-.app h3{margin:0 0 4px}
-.app p{font-size:12.5px;color:var(--ink-3)}
-.big-dl .btn{font-size:15px;padding:14px 22px;align-self:flex-start;min-width:min(100%,300px)}
-.dl-split{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
-.dl-steps{list-style:none;margin:0;padding:2px 0 0;display:grid;gap:12px}
-.dl-steps li{display:flex;gap:10px;align-items:flex-start;font-size:12.8px;color:var(--ink-2);line-height:1.6}
-.dl-steps span{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
-  color:#04222b;background:linear-gradient(135deg,var(--teal),var(--cyan));box-shadow:0 6px 16px -8px rgba(95,227,255,.9)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;max-width:560px;margin-top:14px}
 .facts div{font-size:12.5px;color:var(--ink-3)}
 .facts b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-top:2px;word-break:break-all;line-height:1.5}
 .facts .wide{grid-column:1/-1}
+.dl-band{position:relative;max-width:none;padding:0;overflow:hidden}
+.dl-bg{position:absolute;inset:0;z-index:-1;background:url("assets/water-2400.webp") center 58%/cover no-repeat;filter:saturate(115%)}
+.dl-bg::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(70% 70% at 50% 40%,rgba(4,16,26,.66),rgba(4,16,26,.93) 78%)}
+.dl-inner{position:relative;max-width:720px;margin:0 auto;padding:clamp(48px,8vw,104px) clamp(16px,4vw,40px);
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.mark.huge{width:76px;height:76px;border-radius:22px;box-shadow:0 0 0 1px rgba(120,230,255,.3),0 24px 60px -24px #24d3ff}
+.dl-kicker{margin:18px 0 0;font-size:12px;letter-spacing:.32em;color:#8fb4c8;text-transform:uppercase}
+.dl-title{margin:8px 0 0;font-size:clamp(46px,8vw,84px);line-height:1;letter-spacing:-.03em;font-weight:700;
+  background:linear-gradient(120deg,#eafaff,#9de9ff 42%,#63e8c8 82%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dl-sub{margin:14px 0 0;color:#a8c4d6;font-size:13px}
+.btn-xl{margin-top:26px;padding:16px 34px;font-size:15.5px;border-radius:999px}
+.btn-xl:hover{transform:translateY(-1px)}
+.dl-fine{margin:16px 0 0;font-size:11.5px;color:#7d95a9}
+.dl-sha{margin:6px 0 0;font-size:10.5px;color:#5f788a;letter-spacing:.02em;line-height:1.7;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .note{margin-top:14px;font-size:12px;color:var(--ink-3);line-height:1.7}
 .note a{color:var(--ink-2)}
-.close-note{margin-top:16px;max-width:62ch}
 
-details.faq{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-top:10px;overflow:hidden}
-details.faq summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:14px;display:flex;align-items:center;gap:10px}
-details.faq summary::-webkit-details-marker{display:none}
-details.faq summary::after{content:"+";margin-left:auto;color:var(--ink-3);font-size:17px;transition:transform .25s}
-details.faq[open] summary::after{transform:rotate(45deg);color:var(--cyan)}
-details.faq p{margin:0;padding:0 18px 16px;color:var(--ink-2);font-size:13px;line-height:1.75}
 
 footer{max-width:1180px;margin:0 auto;padding:34px clamp(16px,4vw,40px) 56px;border-top:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:var(--ink-3);font-size:12.5px}
@@ -239,7 +233,7 @@ footer .sp{margin-left:auto}
         <a href="#shots">界面</a>
         <a href="#features">功能</a>
         <a href="#changelog">更新</a>
-        <a href="#faq">常见问题</a>
+        <a href="#download">下载</a>
       </nav>
       <a class="btn btn-primary btn-sm cta" id="navDl" href="#download">下载 APK</a>
     </div>
@@ -356,64 +350,16 @@ footer .sp{margin-left:auto}
       </div>
     </section>
 
-    <section id="download">
-      <span class="eyebrow reveal">Download</span>
-      <h2 class="reveal">下载</h2>
-      <p class="lead reveal">直链安装包，不用注册。安装前先在系统里允许「安装未知应用」。</p>
-      <div class="download">
-        <div class="panel big-dl reveal">
-          <div class="app">
-            <i class="mark big" aria-hidden="true"></i>
-            <div>
-              <h3>幻湖 <span id="dlVer">0.3.79</span>（<span id="dlCode">682</span>）</h3>
-              <p>arm64-v8a · 覆盖安装，数据不丢</p>
-            </div>
-          </div>
-          <div class="dl-split">
-            <div class="dl-main">
-              <a class="btn btn-primary" id="mainDl" href="assets/Huanhu-0.3.79-vc682.apk" download>下载 APK · <span id="dlSize">18.5 MB</span></a>
-              <div class="facts">
-                <div>文件大小<b id="factSize">18.5 MB</b></div>
-                <div>构建号<b id="factCode">682</b></div>
-                <div>签名<b>与旧版同一张</b></div>
-                <div class="wide">SHA-256<b id="factSha">—</b></div>
-              </div>
-            </div>
-            <ol class="dl-steps">
-              <li><span>1</span>设置里允许幻湖「安装未知应用」</li>
-              <li><span>2</span>点左边按钮，下载完直接打开</li>
-              <li><span>3</span>选安装覆盖旧版，歌单与设置都在</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-      <p class="note close-note">安装包与版本信息都放在本站：应用里的更新检查读的就是 <a href="update.json" data-site-link>update.json</a>。</p>
-    </section>
-
-    <section id="faq">
-      <span class="eyebrow reveal">FAQ</span>
-      <h2 class="reveal">常见问题</h2>
-      <div class="reveal">
-        <details class="faq" open>
-          <summary>安装时提示「未知来源」怎么办</summary>
-          <p>设置 → 应用 → 幻湖 → 安装未知应用，打开开关再回来点安装。系统安装器不会跳过签名核对，包被改过会直接拒绝。</p>
-        </details>
-        <details class="faq">
-          <summary>覆盖安装会丢歌单和设置吗</summary>
-          <p>不会。歌单、设置、红心都在本机应用数据里，同一个签名覆盖安装会原样保留。</p>
-        </details>
-        <details class="faq">
-          <summary>应用里提示连不上更新服务器</summary>
-          <p>幻湖会同时问几条线路，任意一条通就够了；全都连不上时，它会先给出上次记住的版本，并提示直接来这个页面下载安装包。</p>
-        </details>
-        <details class="faq">
-          <summary>支持哪些音源</summary>
-          <p>网易云、酷狗、QQ 音乐、Navidrome，以及本地文件夹。每个来源都是可装卸的模组，停用后它那一栏就不出现，别的照常可用。</p>
-        </details>
-        <details class="faq">
-          <summary>开源与许可</summary>
-          <p>基于 AGPL-3.0 开源。歌曲、歌词、封面等内容的权利归各权利人所有，本应用只提供播放与展示，不提供任何内容。</p>
-        </details>
+    <section id="download" class="dl-band">
+      <div class="dl-bg" aria-hidden="true"></div>
+      <div class="dl-inner">
+        <i class="mark huge" aria-hidden="true"></i>
+        <p class="dl-kicker">幻湖 · 安卓</p>
+        <h2 class="dl-title">v<span id="dlVer">0.3.79</span></h2>
+        <p class="dl-sub">构建 <span id="dlCode">682</span> · arm64-v8a · Android 7.0 及以上</p>
+        <a class="btn btn-primary btn-xl" id="mainDl" href="assets/Huanhu-0.3.79-vc682.apk" download>下载 APK · <span id="dlSize">18.5 MB</span></a>
+        <p class="dl-fine">AGPL-3.0 开源 · 覆盖安装不丢歌单</p>
+        <p class="dl-sha">SHA-256 <span id="factSha">—</span></p>
       </div>
     </section>
   </main>
@@ -459,7 +405,11 @@ footer .sp{margin-left:auto}
     setText('sizeText', size);
     setText('dlSize', size);
     setText('factSize', size);
-    setText('factSha', m.sha256);
+    const shaNode = document.getElementById('factSha');
+    if (shaNode && m.sha256) {
+      shaNode.textContent = m.sha256.slice(0, 12) + '…' + m.sha256.slice(-8);
+      shaNode.title = m.sha256;
+    }
     if (m.publishedAt) setText('logDate', String(m.publishedAt).slice(0, 10));
 
     const link = APK_FALLBACK || ('assets/' + m.apk);

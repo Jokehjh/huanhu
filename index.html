@@ -4,22 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>幻湖 · 安卓全屏歌词播放器</title>
-<meta name="description" content="幻湖是 Android 上的全屏歌词播放器：歌词按单字计时亮起，纸片、贴纸、霓虹街三套样式，模组可装可卸，网易云、酷狗、QQ 音乐、Navidrome 与本地曲库共用一个搜索框。AGPL-3.0 开源。" />
+<meta name="description" content="幻湖把整块屏幕交给歌词：按单字计时亮起，纸片、贴纸、霓虹街三套样式，模组可装可卸，网易云、酷狗、QQ 音乐、Navidrome 与本地曲库共用一个搜索框。AGPL-3.0 开源。" />
 <meta name="theme-color" content="#06131f" />
 <meta name="color-scheme" content="dark" />
 <meta property="og:title" content="幻湖 · 安卓全屏歌词播放器" />
 <meta property="og:description" content="歌词逐字亮起，三套样式，多来源统一搜索。AGPL-3.0 开源。" />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071c2a'/%3E%3Cpath d='M13 41c6-2 9-9 14-11 5-2 9 3 13 2 3-1 5-4 9-4' stroke='%235fe3ff' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='6.4' fill='%232ee6c0'/%3E%3C/svg%3E" />
+<meta property="og:image" content="https://jokehjh.github.io/huanhu/assets/icon512.png" />
+<link rel="icon" type="image/webp" href="assets/icon-64.webp" />
+<link rel="apple-touch-icon" href="assets/icon-120.png" />
 <style>
 :root{
   --ink:#eaf7ff; --ink-2:#a9c2d6; --ink-3:#7d95a9;
-  --cyan:#5fe3ff; --teal:#2ee6c0; --violet:#8f8cff;
+  --cyan:#5fe3ff; --teal:#2ee6c0;
   --line:rgba(255,255,255,.1);
   --glass:rgba(255,255,255,.055);
   --glass-2:rgba(255,255,255,.085);
   --radius:22px;
-  --shadow:0 28px 70px -30px rgba(2,12,20,.9);
+  --shadow:0 30px 80px -34px rgba(2,12,20,.95);
   --font:"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
@@ -34,30 +36,31 @@ body{
     linear-gradient(180deg,#04101a 0%,#05161f 40%,#041019 100%);
   background-attachment:fixed;
 }
-.aurora{position:fixed;inset:-20vh -10vw;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.55}
+.aurora{position:fixed;inset:-20vh -10vw;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.5}
 .aurora i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite}
 .aurora i:nth-child(1){width:46vw;height:46vw;left:6%;top:4%;background:radial-gradient(circle,#1ec8ff 0%,transparent 68%)}
 .aurora i:nth-child(2){width:38vw;height:38vw;right:2%;top:18%;background:radial-gradient(circle,#22e6bd 0%,transparent 68%);animation-delay:-8s}
-.aurora i:nth-child(3){width:34vw;height:34vw;left:32%;bottom:2%;background:radial-gradient(circle,#7d7bff 0%,transparent 70%);animation-delay:-15s;opacity:.7}
-.aurora i:nth-child(4){width:22vw;height:22vw;right:24%;bottom:16%;background:radial-gradient(circle,#00a2c8 0%,transparent 70%);animation-delay:-20s}
+.aurora i:nth-child(3){width:34vw;height:34vw;left:32%;bottom:2%;background:radial-gradient(circle,#7d7bff 0%,transparent 70%);animation-delay:-15s;opacity:.65}
 @keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(4vw,-3vh,0) scale(1.08)}66%{transform:translate3d(-3vw,3vh,0) scale(.95)}}
-.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.32;mix-blend-mode:overlay;
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.3;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>")}
 .shell{position:relative;z-index:2}
 
-.nav{position:sticky;top:0;z-index:40;padding:14px clamp(16px,4vw,40px);transition:padding .35s ease}
+.nav{position:sticky;top:0;z-index:40;padding:14px clamp(16px,4vw,40px)}
 .nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;border-radius:999px;padding:10px 12px 10px 14px;
   border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
   backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
-  box-shadow:0 18px 40px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.14);
-  transition:background .35s ease,box-shadow .35s ease}
-.nav.pinned .nav-in{background:linear-gradient(180deg,rgba(6,20,30,.84),rgba(6,20,30,.62));box-shadow:0 22px 50px -30px #000, inset 0 1px 0 rgba(255,255,255,.1)}
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.14);transition:background .35s ease}
+.nav.pinned .nav-in{background:linear-gradient(180deg,rgba(6,20,30,.86),rgba(6,20,30,.64))}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:.16em;font-size:14px}
-.brand svg{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 1px rgba(120,230,255,.32),0 8px 22px -10px #24d3ff}
+.mark{display:block;flex:none;width:30px;height:30px;border-radius:9px;background:url("assets/icon-96.webp") center/cover no-repeat;
+  box-shadow:0 0 0 1px rgba(120,230,255,.28),0 8px 22px -10px #24d3ff}
+.mark.big{width:56px;height:56px;border-radius:16px;box-shadow:0 0 0 1px rgba(120,230,255,.25),0 16px 34px -16px #24d3ff}
 .nav-links{display:flex;gap:2px;margin-left:auto}
 .nav-links a{color:var(--ink-2);text-decoration:none;font-size:13.5px;padding:8px 12px;border-radius:999px;transition:.25s}
 .nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.nav .cta{margin-left:auto}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 20px;font-size:14px;
   font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;
@@ -69,69 +72,69 @@ body{
 .btn-ghost{color:var(--ink);background:var(--glass);border-color:var(--line);backdrop-filter:blur(12px)}
 .btn-ghost:hover{background:var(--glass-2)}
 .btn-sm{padding:8px 15px;font-size:13px}
-.nav .cta{margin-left:auto}
 
-section{max-width:1180px;margin:0 auto;padding:clamp(34px,4.4vw,62px) clamp(16px,4vw,40px)}
+section{max-width:1180px;margin:0 auto;padding:clamp(34px,4.6vw,64px) clamp(16px,4vw,40px)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase}
 .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
 h2{font-size:clamp(23px,3.3vw,36px);line-height:1.28;margin:12px 0 10px;letter-spacing:-.01em}
 .lead{color:var(--ink-2);max-width:64ch;font-size:clamp(14px,1.5vw,16px);margin:0}
 
-.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(20px,3.4vw,44px);padding-bottom:clamp(12px,2vw,22px)}
-.hero h1{font-size:clamp(38px,6.4vw,70px);line-height:1.05;margin:18px 0 0;letter-spacing:-.02em}
+/* 首屏：水面照片铺底 + 真机截图 */
+.hero{position:relative;max-width:none;padding:0;overflow:hidden}
+.hero-photo{position:absolute;inset:0;z-index:-1;
+  background:url("assets/water-1200.webp") center 40%/cover no-repeat;
+  opacity:.62;filter:saturate(115%)}
+.hero-photo::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(4,16,26,.72) 0%,rgba(4,16,26,.35) 38%,rgba(4,16,26,.82) 100%),
+    radial-gradient(70% 60% at 20% 20%,rgba(4,16,26,.5),transparent 70%)}
+.hero-in{position:relative;max-width:1180px;margin:0 auto;padding:clamp(34px,5vw,72px) clamp(16px,4vw,40px) clamp(36px,5vw,70px);
+  display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(22px,4vw,54px);align-items:center}
+.hero h1{font-size:clamp(38px,6.2vw,68px);line-height:1.06;margin:18px 0 0;letter-spacing:-.02em}
 .hero h1 em{font-style:normal;background:linear-gradient(120deg,#c8f6ff,var(--cyan) 42%,var(--teal) 78%,#b9ffef);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.sub{margin:18px 0 0;color:var(--ink-2);font-size:clamp(14px,1.55vw,16.5px);max-width:46ch}
+.hero p.sub{margin:18px 0 0;color:#cfe4f2;font-size:clamp(14px,1.55vw,16.5px);max-width:44ch;text-shadow:0 1px 20px rgba(2,12,20,.6)}
 .pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;font-size:12.5px;color:var(--ink-2);
-  border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)}
+  border:1px solid var(--line);background:rgba(6,22,32,.42);backdrop-filter:blur(14px)}
 .pill b{color:var(--ink);font-weight:600}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.5;transform:scale(.88)}50%{opacity:1;transform:scale(1.15)}}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero-cta .btn{padding:13px 24px;font-size:14.5px}
-.meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--ink-3);font-size:12.5px}
-.meta span{display:inline-flex;align-items:center;gap:6px}
-.meta i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}
+.meta{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:#9fb8cc;font-size:12.5px}
+.meta i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;display:block}
 
-.stage{position:relative;display:flex;justify-content:center;perspective:1400px}
-.phone{position:relative;width:min(300px,70vw);aspect-ratio:9/19.2;border-radius:44px;padding:9px;
-  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 30%,rgba(255,255,255,.16));
-  box-shadow:var(--shadow),0 0 90px -30px rgba(95,227,255,.5),inset 0 1px 0 rgba(255,255,255,.4);
-  transform:rotateX(4deg) rotateY(-9deg) rotateZ(1deg);animation:float 9s ease-in-out infinite}
-@keyframes float{0%,100%{transform:rotateX(4deg) rotateY(-9deg) rotateZ(1deg) translateY(0)}
-  50%{transform:rotateX(2deg) rotateY(-6deg) rotateZ(.4deg) translateY(-14px)}}
-.screen{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#04121c;display:flex;flex-direction:column}
-.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(80% 60% at 50% 8%,rgba(95,227,255,.2),transparent 60%),radial-gradient(70% 50% at 20% 100%,rgba(46,230,192,.16),transparent 65%)}
-.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:78px;height:20px;border-radius:999px;background:#020a11;z-index:3}
-.statusbar{display:flex;justify-content:space-between;padding:14px 20px 0;font-size:10.5px;color:rgba(234,247,255,.6);z-index:2}
-.player{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 22px}
-.track{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.track .art{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#0b5f7a,#0a2a3c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.track .who{font-size:9px;color:var(--ink-3);letter-spacing:.08em}
-.track .name{font-size:12.5px;color:var(--ink);font-weight:600}
-.lyric{font-size:15px;line-height:1.62;color:rgba(234,247,255,.32);transition:color .3s,transform .3s}
-.lyric.on{color:var(--ink);transform:translateX(2px)}
-.lyric small{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
-.lyric.on small{color:rgba(95,227,255,.72)}
-.progress{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,.12);margin:16px 0 10px;overflow:hidden}
-.progress i{display:block;height:100%;width:34%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));
-  box-shadow:0 0 14px rgba(95,227,255,.65);animation:sing 6.4s linear infinite}
-@keyframes sing{0%{width:8%}100%{width:96%}}
-.transport{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:22px;padding:4px 0 28px;color:rgba(234,247,255,.7)}
-.transport .play{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--cyan));box-shadow:0 10px 26px -10px rgba(95,227,255,.9)}
-.transport svg{width:14px;height:14px;fill:currentColor;opacity:.78}
+/* 真机外框 */
+.device{position:relative;width:min(258px,64vw);aspect-ratio:1170/2532;border-radius:38px;padding:7px;
+  background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 32%,rgba(255,255,255,.18));
+  box-shadow:var(--shadow),0 0 80px -30px rgba(95,227,255,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.device .screen{height:100%;border-radius:32px;overflow:hidden;background:#04121c center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.device.hero-dev{transform:rotate(-4deg) translateY(4px);animation:float 10s ease-in-out infinite}
+@keyframes float{0%,100%{transform:rotate(-4deg) translateY(4px)}50%{transform:rotate(-2deg) translateY(-12px)}}
+.stage{display:flex;justify-content:center}
+.screen.lyric{background-image:url("assets/shot-lyric.webp")}
+.screen.folia{background-image:url("assets/shot-folia.webp")}
 
-body[data-style="sticker"] .player .lyric{font-weight:800}
-body[data-style="sticker"] .screen{background:#081a22}
-body[data-style="neon"] .screen{background:#05030f}
-body[data-style="neon"] .player .lyric{color:rgba(180,220,255,.26);text-shadow:0 0 18px rgba(122,120,255,.5)}
-body[data-style="neon"] .player .lyric.on{color:#c9e8ff;text-shadow:0 0 26px rgba(95,227,255,.85),0 0 60px rgba(143,140,255,.6)}
-body[data-style="neon"] .screen::after{background:radial-gradient(70% 50% at 20% 10%,rgba(143,140,255,.28),transparent 60%),radial-gradient(70% 60% at 90% 90%,rgba(255,86,170,.18),transparent 65%)}
-.style-switch{display:flex;justify-content:center;gap:6px;padding:0 16px;position:relative;z-index:3;margin-top:-6px;flex-wrap:wrap}
-.style-switch button{font-family:inherit;font-size:12.5px;color:var(--ink-2);background:var(--glass);border:1px solid var(--line);
-  padding:7px 14px;border-radius:999px;cursor:pointer;transition:.25s;backdrop-filter:blur(10px)}
-.style-switch button[aria-pressed="true"]{color:#03222c;background:linear-gradient(135deg,var(--teal),var(--cyan));border-color:transparent;font-weight:600}
+/* 真机截图与实拍并排 */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;align-items:end}
+.shot{border-radius:22px;overflow:hidden;border:1px solid var(--line);position:relative;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.shot .cap{position:absolute;left:0;right:0;bottom:0;padding:16px;font-size:12.5px;color:#dcecf7;
+  background:linear-gradient(180deg,transparent,rgba(3,14,22,.82));letter-spacing:.02em}
+.shot .pic{aspect-ratio:4/5;background-position:center;background-size:cover;background-repeat:no-repeat}
+.shot.photo .pic{background-image:url("assets/desk-1200.webp")}
+
+/* 全宽引用带 */
+.band{position:relative;max-width:none;padding:0;margin:0}
+.band-photo{position:relative;height:clamp(300px,46vw,520px);
+  background:url("assets/street-1600.webp") center 46%/cover no-repeat}
+.band-photo::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(4,16,26,.94) 0%,rgba(4,16,26,.66) 44%,rgba(4,16,26,.2) 100%)}
+.band-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;
+  max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.band-text h2{margin:0;font-size:clamp(24px,3.6vw,40px);max-width:24ch}
+.band-text p{margin:0;color:#c2d8e8;max-width:36ch;font-size:clamp(13.5px,1.4vw,15.5px)}
 
 .grid{display:grid;gap:16px;margin-top:32px}
 .cards-3{grid-template-columns:repeat(3,1fr)}
@@ -161,24 +164,28 @@ body[data-style="neon"] .screen::after{background:radial-gradient(70% 50% at 20%
 .older div{display:flex;gap:12px;font-size:12.5px;color:var(--ink-3);padding:6px 2px}
 .older span:first-child{color:var(--ink-2);min-width:72px;flex:none}
 
-.download{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;margin-top:28px}
+.download{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-top:26px}
 .panel{padding:24px;border-radius:var(--radius);border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));backdrop-filter:blur(16px)}
 .panel h3{margin:0 0 6px;font-size:15px}
 .panel p{margin:0;color:var(--ink-2);font-size:13px}
-.big-dl{display:flex;flex-direction:column;gap:14px}
+.big-dl{display:flex;flex-direction:column;gap:18px}
+.app{display:flex;align-items:center;gap:14px}
+.app h3{margin:0 0 4px}
+.app p{font-size:12.5px;color:var(--ink-3)}
 .big-dl .btn{font-size:15px;padding:14px 22px;align-self:flex-start;min-width:min(100%,300px)}
-.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}
+.dl-split{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+.dl-steps{list-style:none;margin:0;padding:2px 0 0;display:grid;gap:12px}
+.dl-steps li{display:flex;gap:10px;align-items:flex-start;font-size:12.8px;color:var(--ink-2);line-height:1.6}
+.dl-steps span{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
+  color:#04222b;background:linear-gradient(135deg,var(--teal),var(--cyan));box-shadow:0 6px 16px -8px rgba(95,227,255,.9)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;max-width:560px;margin-top:14px}
 .facts div{font-size:12.5px;color:var(--ink-3)}
 .facts b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-top:2px;word-break:break-all;line-height:1.5}
-.mirrors{display:grid;gap:8px;margin-top:14px}
-.mirror{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);
-  background:rgba(255,255,255,.04);font-size:12.5px;color:var(--ink-2);text-decoration:none;transition:.25s}
-.mirror:hover{background:rgba(95,227,255,.1);border-color:rgba(95,227,255,.3);color:var(--ink)}
-.copy{margin-left:auto;border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-size:11.5px;font-family:inherit;padding:2px 4px;border-radius:6px}
-.copy:hover{color:var(--cyan)}
+.facts .wide{grid-column:1/-1}
 .note{margin-top:14px;font-size:12px;color:var(--ink-3);line-height:1.7}
 .note a{color:var(--ink-2)}
+.close-note{margin-top:16px;max-width:62ch}
 
 details.faq{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-top:10px;overflow:hidden}
 details.faq summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:14px;display:flex;align-items:center;gap:10px}
@@ -197,43 +204,40 @@ footer .sp{margin-left:auto}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
-  .aurora i,.phone,.progress i,.dot{animation:none}
+  .aurora i,.device.hero-dev,.dot{animation:none}
 }
+@media (max-width:860px){.dl-split{grid-template-columns:1fr;gap:20px}}
 @media (max-width:960px){
-  .hero{grid-template-columns:1fr;gap:30px}
-  .phone{width:min(250px,58vw)}
+  .hero-in{grid-template-columns:1fr;gap:30px}
+  .device{width:min(238px,58vw)}
+  .shots{grid-template-columns:1fr 1fr}
+  .shot.photo{display:none}
   .cards-3{grid-template-columns:1fr 1fr}
-  .download{grid-template-columns:1fr}
   .nav-links{display:none}
 }
 @media (max-width:620px){
   .cards-3{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+  .shot.photo{display:none}
   .nav{padding:10px 12px}
   .nav .cta{padding:8px 13px;font-size:12.5px}
-  section{padding:36px 16px}
-  .hero h1{font-size:36px}
+  section{padding:32px 16px}
+  .hero h1{font-size:35px}
+  .band-text h2{max-width:16ch}
 }
 </style>
 </head>
-<body data-style="paste">
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="shell">
   <header class="nav" id="nav">
     <div class="nav-in">
-      <a class="brand" href="#top" aria-label="幻湖">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#0b3a4e"/><stop offset="1" stop-color="#061a26"/></linearGradient></defs>
-          <rect width="64" height="64" rx="16" fill="url(#lg)"/>
-          <path d="M13 41c6-2 9-9 14-11 5-2 9 3 13 2 3-1 5-4 9-4" stroke="#5fe3ff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/>
-          <circle cx="24" cy="23" r="6.4" fill="#2ee6c0" opacity=".9"/>
-        </svg>
-        <span class="long">幻 湖</span>
-      </a>
+      <a class="brand" href="#top" aria-label="幻湖"><i class="mark" aria-hidden="true"></i><span>幻 湖</span></a>
       <nav class="nav-links">
+        <a href="#shots">界面</a>
         <a href="#features">功能</a>
-        <a href="#look">样式</a>
         <a href="#changelog">更新</a>
         <a href="#faq">常见问题</a>
       </nav>
@@ -243,55 +247,53 @@ footer .sp{margin-left:auto}
 
   <main id="top">
     <section class="hero">
-      <div>
-        <span class="pill"><i class="dot"></i>最新 <b id="verPill">v0.3.79</b> · 构建 <b id="codePill">682</b></span>
-        <h1>歌词<em>逐字</em>亮起的<br />安卓播放器</h1>
-        <p class="sub">幻湖把整块屏幕交给歌词：按单字计时亮起，三套样式随手换，模组可装可卸。网易云、酷狗、QQ 音乐、Navidrome 与本地曲库，共用一个搜索框。</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" id="heroDl" href="#download">下载 APK</a>
-          <a class="btn btn-ghost" href="#changelog">这一版改了什么</a>
-        </div>
-        <div class="meta">
-          <span id="sizeText">18.5 MB</span><i></i>
-          <span>arm64-v8a</span><i></i>
-          <span>Android 7.0 及以上</span><i></i>
-          <span>AGPL-3.0 开源</span>
-        </div>
-      </div>
-
-      <div class="stage">
-        <div class="phone">
-          <div class="screen">
-            <div class="notch" aria-hidden="true"></div>
-            <div class="statusbar"><span>9:41</span><span>幻湖</span></div>
-            <div class="player">
-              <div class="track">
-                <div class="art" aria-hidden="true"></div>
-                <div>
-                  <div class="who">正在播放</div>
-                  <div class="name">湖心的风</div>
-                </div>
-              </div>
-              <div class="lyric">光落进水里，<br />又被风揉碎成一片</div>
-              <div class="lyric on">我把名字写在水面上<small>I wrote my name on the water</small></div>
-              <div class="lyric">等它自己慢慢散开</div>
-              <div class="progress" aria-hidden="true"><i></i></div>
-            </div>
-            <div class="transport" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg>
-              <div class="play"></div>
-              <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10 7-10 7z"/></svg>
-            </div>
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="hero-in">
+        <div>
+          <span class="pill"><i class="dot"></i>最新 <b id="verPill">v0.3.79</b> · 构建 <b id="codePill">682</b></span>
+          <h1>歌词<em>逐字</em>亮起的<br />安卓播放器</h1>
+          <p class="sub">幻湖把整块屏幕交给歌词：唱到哪儿亮到哪儿。三套样式随手换，模组可装可卸，网易云、酷狗、QQ 音乐、Navidrome 与本地曲库共用一个搜索框。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" id="heroDl" href="#download">下载 APK</a>
+            <a class="btn btn-ghost" href="#shots">先看看长什么样</a>
           </div>
+          <div class="meta">
+            <span id="sizeText">18.5 MB</span><i></i><span>arm64-v8a</span><i></i><span>Android 7.0 及以上</span><i></i><span>AGPL-3.0 开源</span>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="device hero-dev"><div class="screen lyric"></div></div>
         </div>
       </div>
     </section>
 
-    <div class="style-switch" id="look" role="group" aria-label="歌词样式">
-      <button type="button" aria-pressed="true" data-style="paste">纸片</button>
-      <button type="button" aria-pressed="false" data-style="sticker">贴纸</button>
-      <button type="button" aria-pressed="false" data-style="neon">霓虹街</button>
-    </div>
+    <section id="shots">
+      <span class="eyebrow reveal">Inside</span>
+      <h2 class="reveal">在手机里，它是这个样子</h2>
+      <p class="lead reveal">截图都来自真机，没修图。一张是贴纸样式唱到副歌的那几秒，一张是幻湖页里堆着的歌单，还有一张是深夜听歌的桌子。</p>
+      <div class="shots">
+        <figure class="shot reveal" style="margin:0">
+          <div class="pic" style="background-image:url('assets/shot-lyric.webp');background-position:center 16%"></div>
+          <figcaption class="cap">贴纸样式 · 逐字点亮</figcaption>
+        </figure>
+        <figure class="shot reveal" style="margin:0">
+          <div class="pic" style="background-image:url('assets/shot-folia.webp');background-position:center 42%"></div>
+          <figcaption class="cap">幻湖页 · 自己的歌单堆成卡片</figcaption>
+        </figure>
+        <figure class="shot photo reveal" style="margin:0">
+          <div class="pic"></div>
+          <figcaption class="cap">十一点以后，耳机与一杯水</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-photo" aria-hidden="true"></div>
+      <div class="band-text">
+        <h2>整条街都熄灯了，歌词还亮着</h2>
+        <p>整块屏幕只留歌词和一层很薄的玻璃。不刺眼，也没有多余的按钮挡在面前。</p>
+      </div>
+    </section>
 
     <section id="features">
       <span class="eyebrow reveal">Features</span>
@@ -326,7 +328,7 @@ footer .sp{margin-left:auto}
         <article class="card reveal">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 18h14"/></svg></div>
           <h3>断了也能更新</h3>
-          <p>十几条线路同时问，任意一条通就能拿到新版；全断时回落到上次记住的版本。</p>
+          <p>几条线路同时问，任意一条通就能拿到新版；全断时回落到上次记住的版本。</p>
         </article>
       </div>
     </section>
@@ -344,7 +346,7 @@ footer .sp{margin-left:auto}
           <li>幻湖页右上角去掉导入歌单，换成管理歌单：自己建的歌单可在里面改名或删除</li>
           <li>新建歌单只负责新建，不再碰已有歌单；删除只删歌单，里面的歌不受影响</li>
           <li>顶部那排页签仍在同一只胶囊里，竖屏横屏不再重叠</li>
-          <li>更新通道加固：十几条线路并发检查、国内公共 DNS 兜底、CDN 直达下载</li>
+          <li>更新通道加固：线路并发检查、国内公共 DNS 兜底、CDN 直达下载</li>
         </ul>
       </div>
       <div class="older reveal">
@@ -360,28 +362,32 @@ footer .sp{margin-left:auto}
       <p class="lead reveal">直链安装包，不用注册。安装前先在系统里允许「安装未知应用」。</p>
       <div class="download">
         <div class="panel big-dl reveal">
-          <h3>幻湖 <span id="dlVer">0.3.79</span>（<span id="dlCode">682</span>）</h3>
-          <p>arm64-v8a · 覆盖安装，数据不丢</p>
-          <a class="btn btn-primary" id="mainDl" href="assets/Huanhu-0.3.79-vc682.apk" download>下载 APK · <span id="dlSize">18.5 MB</span></a>
-          <div class="facts">
-            <div>文件大小<b id="factSize">18.5 MB</b></div>
-            <div>构建号<b id="factCode">682</b></div>
-            <div style="grid-column:1/-1">SHA-256<b id="factSha">—</b></div>
+          <div class="app">
+            <i class="mark big" aria-hidden="true"></i>
+            <div>
+              <h3>幻湖 <span id="dlVer">0.3.79</span>（<span id="dlCode">682</span>）</h3>
+              <p>arm64-v8a · 覆盖安装，数据不丢</p>
+            </div>
           </div>
-        </div>
-        <div class="panel reveal">
-          <h3>备用地址</h3>
-          <p>主地址不通时，换成下面任意一条。</p>
-          <div class="mirrors" id="mirrors">
-            <a class="mirror" data-k="ghproxy" href="https://gh-proxy.com/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代<button class="copy" type="button">复制</button></a>
-            <a class="mirror" data-k="ghfast" href="https://ghfast.top/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代（备用）<button class="copy" type="button">复制</button></a>
-            <a class="mirror" data-k="jsd" href="https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/assets/Huanhu-0.3.79-vc682.apk">国内 CDN<button class="copy" type="button">复制</button></a>
-            <a class="mirror" data-k="ci" href="https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.79/Huanhu-0.3.79-vc682.apk">GitHub 反代（三）<button class="copy" type="button">复制</button></a>
-            <a class="mirror" data-k="site" href="assets/Huanhu-0.3.79-vc682.apk">本页直链<button class="copy" type="button">复制</button></a>
+          <div class="dl-split">
+            <div class="dl-main">
+              <a class="btn btn-primary" id="mainDl" href="assets/Huanhu-0.3.79-vc682.apk" download>下载 APK · <span id="dlSize">18.5 MB</span></a>
+              <div class="facts">
+                <div>文件大小<b id="factSize">18.5 MB</b></div>
+                <div>构建号<b id="factCode">682</b></div>
+                <div>签名<b>与旧版同一张</b></div>
+                <div class="wide">SHA-256<b id="factSha">—</b></div>
+              </div>
+            </div>
+            <ol class="dl-steps">
+              <li><span>1</span>设置里允许幻湖「安装未知应用」</li>
+              <li><span>2</span>点左边按钮，下载完直接打开</li>
+              <li><span>3</span>选安装覆盖旧版，歌单与设置都在</li>
+            </ol>
           </div>
-          <p class="note">应用里的更新检查读的就是本站的 <a href="update.json" data-site-link>update.json</a>；那十几条线路里也包含它。</p>
         </div>
       </div>
+      <p class="note close-note">安装包与版本信息都放在本站：应用里的更新检查读的就是 <a href="update.json" data-site-link>update.json</a>。</p>
     </section>
 
     <section id="faq">
@@ -398,7 +404,7 @@ footer .sp{margin-left:auto}
         </details>
         <details class="faq">
           <summary>应用里提示连不上更新服务器</summary>
-          <p>幻湖会同时问十几条线路（国内 CDN、GitHub 反代、本站与发布页），任意一条通就够了；如果全都连不上，它会先给出上次记住的版本，并提示直接来这个页面下载。</p>
+          <p>幻湖会同时问几条线路，任意一条通就够了；全都连不上时，它会先给出上次记住的版本，并提示直接来这个页面下载安装包。</p>
         </details>
         <details class="faq">
           <summary>支持哪些音源</summary>
@@ -437,8 +443,7 @@ footer .sp{margin-left:auto}
   };
   const mb = bytes => (bytes > 0 ? (bytes / 1048576).toFixed(1) + ' MB' : '');
 
-  // 这一份 HTML 会同时放在官方地址和国内快照上：快照里取不到同目录的资源，
-  // 所以按域名把安装包指向国内可用地址，页面本身不会出现死链接。
+  // 同一份 HTML 也放在国内快照上：快照取不到同目录资源，按域名换成本站绝对地址。
   const ON_SITE = /(^|\.)github\.io$/.test(location.hostname);
   const SITE_BASE = ON_SITE ? '' : 'https://jokehjh.github.io/huanhu/';
   const APK_FALLBACK = ON_SITE ? '' : 'https://aka.doubaocdn.com/s/sAB3M0JQba';
@@ -463,19 +468,6 @@ footer .sp{margin-left:auto}
       if (node && m.apk) { node.href = link; node.setAttribute('download', m.apk); }
     });
 
-    const trail = '/v' + m.version + '/' + m.apk;
-    const urls = {
-      ghproxy: 'https://gh-proxy.com/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
-      ghfast: 'https://ghfast.top/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
-      jsd: 'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu/assets/' + m.apk,
-      ci: 'https://ghproxy.net/https://github.com/Jokehjh/Huanhu-Android/releases/download' + trail,
-      site: APK_FALLBACK || ('assets/' + m.apk)
-    };
-    document.querySelectorAll('#mirrors .mirror').forEach(node => {
-      const url = urls[node.dataset.k];
-      if (url) node.href = url;
-    });
-
     if (Array.isArray(m.notes) && m.notes.length) {
       const list = document.getElementById('logNotes');
       if (list) list.replaceChildren(...m.notes.map(line => {
@@ -495,38 +487,6 @@ footer .sp{margin-left:auto}
     .then(d => { if (d && d.version) paint(Object.assign({}, FALLBACK, d)); })
     .catch(() => {});
 
-  document.querySelectorAll('.style-switch button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.body.dataset.style = btn.dataset.style;
-      document.querySelectorAll('.style-switch button').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
-    });
-  });
-
-  document.querySelectorAll('#mirrors .copy').forEach(btn => {
-    btn.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const anchor = btn.closest('.mirror');
-      const url = anchor ? new URL(anchor.getAttribute('href'), location.href).href : '';
-      const done = () => {
-        const before = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(() => { btn.textContent = before; }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done).catch(done);
-      } else {
-        const area = document.createElement('textarea');
-        area.value = url;
-        document.body.appendChild(area);
-        area.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        area.remove();
-        done();
-      }
-    });
-  });
-
   const nav = document.getElementById('nav');
   const onScroll = () => nav.classList.toggle('pinned', window.scrollY > 24);
   onScroll();
@@ -545,6 +505,16 @@ footer .sp{margin-left:auto}
     });
   } else {
     items.forEach(item => item.classList.add('in'));
+  }
+
+  // 宽屏换更高分辨率的水面照片，小屏不换省流量
+  if (window.matchMedia('(min-width: 900px)').matches) {
+    const photo = document.querySelector('.hero-photo');
+    if (photo) {
+      const wide = new Image();
+      wide.onload = () => { photo.style.backgroundImage = 'url("assets/water-2400.webp")'; };
+      wide.src = 'assets/water-2400.webp';
+    }
   }
 })();
 </script>

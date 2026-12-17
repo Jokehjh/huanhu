@@ -1,22 +1,21 @@
 {
-  "version": "0.3.89",
-  "versionCode": 692,
-  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.89-vc692.apk",
-  "size": 19433242,
-  "sha256": "106b22fb6c4dd517bae2bf5f18228468699e1b9810e0e123593a36bb1963bf7f",
-  "publishedAt": "2026-12-15T19:52:00+08:00",
+  "version": "0.3.90",
+  "versionCode": 693,
+  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.90-vc693.apk",
+  "size": 19433274,
+  "sha256": "2a074bd1fd57f76de08462c9ac061b1893a47ee172257488ba6d16a0862ac645",
+  "publishedAt": "2026-12-17T10:55:00+08:00",
   "notes": [
-    "更新能一次下完了，中断也接着下，进度不会再往回跳",
-    "下载完直接叫系统安装器，装不上时点一下「再试一次安装」就好",
-    "安装包改存到更稳的位置，不会在下完后被系统清掉",
-    "检查更新时不再把底层报错糊在界面上，只说结果"
+    "播放队列里点「+」收藏时，歌单选择窗现在盖在队列上面，不会再被挡住",
+    "更新下载支持断点续传，进度不会来回跳，下完直接打开安装",
+    "安装包存到更稳的位置，不会在下完后被系统清掉"
   ],
   "mirrors": [
-    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.89-vc692.apk",
-    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.89-vc692.apk",
-    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.89-vc692.apk",
-    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.89-vc692.apk",
-    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.89/Huanhu-0.3.89-vc692.apk"
+    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.90-vc693.apk",
+    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.90-vc693.apk",
+    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.90-vc693.apk",
+    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.90-vc693.apk",
+    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.90/Huanhu-0.3.90-vc693.apk"
   ],
-  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.89-vc692.apk"
+  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.90-vc693.apk"
 }

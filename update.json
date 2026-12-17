@@ -1,21 +1,20 @@
 {
-  "version": "0.3.94",
-  "versionCode": 697,
-  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
-  "size": 19449966,
-  "sha256": "ad38880dddc27d878eb49c60c2e1f7953ac5879c4094b4874cdb3f5c442b0170",
-  "publishedAt": "2026-12-17T12:33:59+08:00",
+  "version": "0.3.95",
+  "versionCode": 698,
+  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.95-vc698.apk",
+  "size": 19449798,
+  "sha256": "ed49cf65acf632fe5b8db70f8c0e4ae17a2eef8639765cd929d3ca945565819a",
+  "publishedAt": "2026-12-17T13:34:46+08:00",
   "notes": [
-    "播放队列点「随机播放」时顶部会弹出模式提示；关闭随机后列表恢复原来的顺序，不再保持打乱",
-    "队列里点歌、加号、删除、定位和循环切换都加了轻微震动反馈",
-    "应用内更新改用系统下载器，修复下载到 100% 后卡在「校验安装包」的问题"
+    "移除歌单页右下角的曲目列表悬浮按钮",
+    "移除全屏播放页右侧的收起箭头，仍可通过系统返回或点击封面退出"
   ],
   "mirrors": [
-    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
-    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
-    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
-    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.94-vc697.apk",
-    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.94/Huanhu-0.3.94-vc697.apk"
+    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.95-vc698.apk",
+    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.95-vc698.apk",
+    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.95-vc698.apk",
+    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.95-vc698.apk",
+    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.95/Huanhu-0.3.95-vc698.apk"
   ],
-  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk"
+  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.95-vc698.apk"
 }

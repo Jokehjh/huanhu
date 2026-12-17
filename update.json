@@ -1,21 +1,21 @@
 {
-  "version": "0.3.93",
-  "versionCode": 696,
-  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.93-vc696.apk",
-  "size": 19449718,
-  "sha256": "1064735229658cf12ec1d7a024c27cc5e538bb1911f963bcf0a9e29c743a9304",
-  "publishedAt": "2026-12-17T11:59:04+08:00",
+  "version": "0.3.94",
+  "versionCode": 697,
+  "apk": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
+  "size": 19449966,
+  "sha256": "ad38880dddc27d878eb49c60c2e1f7953ac5879c4094b4874cdb3f5c442b0170",
+  "publishedAt": "2026-12-17T12:33:59+08:00",
   "notes": [
-    "应用内更新改用系统下载器：修复下载到 100% 后一直停在「校验安装包」、不自动安装的问题，断点续传和弱网重试由系统负责",
-    "播放队列点歌、加号、删除按钮恢复正常，不再一点就收起",
-    "下载完成后可直接安装；安装失败可重试且已下好的包不会重复下载"
+    "播放队列点「随机播放」时顶部会弹出模式提示；关闭随机后列表恢复原来的顺序，不再保持打乱",
+    "队列里点歌、加号、删除、定位和循环切换都加了轻微震动反馈",
+    "应用内更新改用系统下载器，修复下载到 100% 后卡在「校验安装包」的问题"
   ],
   "mirrors": [
-    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.93-vc696.apk",
-    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.93-vc696.apk",
-    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.93-vc696.apk",
-    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.93-vc696.apk",
-    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.93/Huanhu-0.3.93-vc696.apk"
+    "https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
+    "https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
+    "https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk",
+    "https://jokehjh.github.io/huanhu/assets/Huanhu-0.3.94-vc697.apk",
+    "https://github.com/Jokehjh/Huanhu-Android/releases/download/v0.3.94/Huanhu-0.3.94-vc697.apk"
   ],
-  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.93-vc696.apk"
+  "url": "https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/Huanhu-0.3.94-vc697.apk"
 }
